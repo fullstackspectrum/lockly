@@ -1,0 +1,28 @@
+name: Rebuild docs site
+
+# fullstackspectrum.com/docs builds this repo's docs/ and CHANGELOG.md from main.
+# Ask the website to rebuild now rather than at its daily run. A missing token
+# only warns: the docs catch up the next morning.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "CHANGELOG.md"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuild the website docs
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::DOCS_DISPATCH_TOKEN isn't set, so the docs site rebuilds at its daily run instead"
+            exit 0
+          fi
+          gh api -X POST repos/fullstackspectrum/fullstackspectrum-website/dispatches -f event_type=docs
